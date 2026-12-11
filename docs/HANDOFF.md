@@ -2,6 +2,12 @@
 
 대상 공개 저장소 Gamez0/shin-lowell-research. 무료 데이터, S&P 500 전체, v0.1 실험. U01의 2026-12-09 미국장 종가 스냅샷을 첫 사이클 기준으로 확정했다. 공개 가능한 연구 코드와 일반화한 명세만 저장한다.
 
+## U06 역사적 검증과 후보 연구 — 2026-12-11
+
+**PARTIAL · 완료 5/7.** 프로토콜을 성과 산출 전 커밋했다. 예비 파일럿은 9개 평가일에서 구성 후보 4,531관측을 대조했고, 11개 섹터 30개 발행사를 등록했다. 공식 스코어 승인 분기는 0개다. 6개 발행사 × 2개 마감에서 SEC 원문과 같은 accession을 대조했고, AAPL PIT PER 1,255세션을 회귀 검증했다. 현금 인수 대가와 최종 거래 가격은 확인했으나 TWTR·ATVI의 현금 가용일과 SIVB의 터미널 회수는 미확인이다. 역사적 세 주식팀은 각각 NOT_EVALUABLE이다. 현재 후보 10곳의 연구는 `data/u06/candidate_research.json`에 보관했다.
+
+`PYTHONPATH=data/u02/followup/packages bash scripts/run_u06.sh`는 두 번 모두 역사적 데이터 게이트 exit 2를 반환했다. 34개 합성 테스트는 exit 0이었다. 원천 리비전·해시·명령·실패 경로는 [U06 검수](U06.md)에 있다. 다음 실행은 ELV·CTXS·DRE의 2022년 거래 가능 시점과 정산부터 대조하고 파일럿 9개 분기의 공식 구성 증거, 영구 증권 ID, 상폐 정산일, PIT 및 대조 총수익률 입력을 검증한다. U05 고정 설정·원본·결과는 보존했다.
+
 ## U01 최종 검수 — 2026-12-11
 
 **PASS**. 기준은 2026-12-09 미국장 종가로 고정했다. 공식 S&P DJI 공지 목록에서 12월 7~9일 효력의 S&P 500 교체를 확인하지 않았다. 직전 교체는 12월 2일 SN 편입·AES 제외와 12월 4일 RKT 편입·TECH 제외였고 두 건 모두 기존 스냅샷과 일치했다. 12월 21일 개장 전 예정인 LNG·ROIV 편입과 ARE·MOS 제외는 아래 출처로 추적한다. 기존 스냅샷에는 ARE·MOS가 남아 있으며 LNG·ROIV는 없다. [S&P 500 공식 페이지](https://www.spglobal.com/spdji/en/indices/equity/sp-500/) · [12월 2일 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261123-1485689/1485689_aes54val6hzo.pdf) · [12월 4일 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261201-1485892/1485892_tech5.pdf) · [12월 21일 예정 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261204-1485929/1485929_shuffle546-december2026.pdf)
@@ -161,4 +167,4 @@ python -m shin_lowell backtest --config config/screening.v0.1.yaml
 
 ## 검수 및 재개
 
-각 작업 종료 시 산출물 경로, 커밋 SHA, 원천 기준일, 실행 명령과 exit code, 테스트 수, 결과 건수, 오류 및 미완료 다음 작업을 docs/HANDOFF.md 및 운영센터에 저장·재조회. 기록만으로 완료 금지. 실제 소스 데이터로 검증하며 독립 검증이 아니면 자체 검토로 명시. 현재 다음 작업 = U06의 시점별 구성종목·상폐·비용 검증. 기존 운영 작업 변경 금지. 최신 공개 명세와 U01 체크포인트를 읽고 착수. 내부 운영 기록은 권한 있는 사용자가 별도 조회한다.
+각 작업 종료 시 산출물 경로, 커밋 SHA, 원천 기준일, 실행 명령과 exit code, 테스트 수, 결과 건수, 오류 및 미완료 다음 작업을 docs/HANDOFF.md 및 운영센터에 저장·재조회. 기록만으로 완료 금지. 실제 소스 데이터로 검증하며 독립 검증이 아니면 자체 검토로 명시. 현재 다음 작업은 위 U06 PARTIAL의 재개 지점에서 역사적 구성·기업행위·대조군을 검증하는 것이다. 기존 운영 작업 변경 금지. 최신 공개 명세와 U01 체크포인트를 읽고 착수. 내부 운영 기록은 권한 있는 사용자가 별도 조회한다.
