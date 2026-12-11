@@ -1,8 +1,34 @@
 # Codex handoff — public-safe edition
 
-대상 공개 저장소 Gamez0/shin-lowell-research. 무료 데이터, S&P 500 전체, v0.1 실험. U01의 2026-12-09 전체 스냅샷 수집 및 기계 검증 완료. 최신성 확인은 진행 중. 공개 가능한 연구 코드와 일반화한 명세만 저장한다.
+대상 공개 저장소 Gamez0/shin-lowell-research. 무료 데이터, S&P 500 전체, v0.1 실험. U01의 2026-12-09 미국장 종가 스냅샷을 첫 사이클 기준으로 확정했다. 공개 가능한 연구 코드와 일반화한 명세만 저장한다.
 
-## U01 실행 결과 — 2026-12-11
+## U01 최종 검수 — 2026-12-11
+
+**PASS**. 기준은 2026-12-09 미국장 종가로 고정했다. 공식 S&P DJI 공지 목록에서 12월 7~9일 효력의 S&P 500 교체를 확인하지 않았다. 직전 교체는 12월 2일 SN 편입·AES 제외와 12월 4일 RKT 편입·TECH 제외였고 두 건 모두 기존 스냅샷과 일치했다. 12월 21일 개장 전 예정인 LNG·ROIV 편입과 ARE·MOS 제외는 아래 출처로 추적한다. 기존 스냅샷에는 ARE·MOS가 남아 있으며 LNG·ROIV는 없다. [S&P 500 공식 페이지](https://www.spglobal.com/spdji/en/indices/equity/sp-500/) · [12월 2일 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261123-1485689/1485689_aes54val6hzo.pdf) · [12월 4일 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261201-1485892/1485892_tech5.pdf) · [12월 21일 예정 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261204-1485929/1485929_shuffle546-december2026.pdf)
+
+| 출처 | 검수한 이용·보관·공개 범위 |
+| --- | --- |
+| Wikipedia | 무료 열람 및 로컬 보관. 일반 텍스트 재이용은 CC BY-SA 4.0 등의 조건에 따라 출처 표시와 필요 시 동일조건변경허락을 적용하며 제3자 자료 권리는 별도다. HTML과 파생 전체 종목표는 로컬에 둔다. |
+| State Street SPY | 무료 공식 공개 다운로드. XLSX 고지에 따라 원본 및 파일 내용은 로컬 검수에만 사용한다. 복제·전송·제3자 공개는 서면 동의 조건이 있어 저장소와 Notion에 공유하지 않는다. |
+| SEC EDGAR | 공개 매핑·공시 API 무료 접근 및 로컬 연구 캐시 사용. 운영자 식별 헤더, 초당 최대 5회 및 접근제한 응답 시 중지. 공개 공시의 제3자 저작물까지 재배포 권리가 일괄 부여된다고 가정하지 않는다. 원본은 로컬에 둔다. |
+| S&P DJI | 공식 공지 무료 공개 열람. 다운로드 제공 문서의 약관상 사용 범위와 저작권 고지를 유지하고 원본은 로컬 증거로 보관한다. 공개 기록에는 공지 링크와 변경 사실만 남긴다. 공식 전체 구성 데이터는 구매하거나 복제하지 않았다. |
+
+[Wikimedia 이용약관](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) · [SPY XLSX 내 고지](https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx) · [SEC 접근 정책](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) · [S&P 이용약관](https://www.spglobal.com/en/terms-of-use)
+
+기존 파일을 다시 수집하거나 구성표를 재생성하지 않았다. 로컬 검수에서 원본 HTML·XLSX·SEC JSON, 정규화 입력, YAML, 출력 CSV의 SHA-256을 기존 manifest와 대조했고, SPY 제외 2행의 식별자와 워크시트 행 위치를 대조했다. CIK 발행사 키, 거래소·티커 증권 키, 클래스, 매핑 상태와 기준일은 기존 계약을 유지했다. 최초 실행 manifest는 당시 판단을 보존한다. 최종 PASS는 이 검수 기록에 따른다.
+
+공식 조회는 S&P 지수 페이지의 News & Research 공개 목록에서 `curl -fLsSG https://www.spglobal.com/spdji/en/util/redesign/index-specialization-ri-solr-json.dot --data-urlencode indexFamily=equity--us-equity--us-market-cap --data 'date=all&contentType=indexannouncements&pageNumber=1'`로 실행했다(HTTP 200). 개별 PDF 3건은 `curl -LsS` HTTP 200, `pdftotext -layout`로 내용을 검수했다. 별도 위젯은 HTTP 200 응답 본문에서 Unauthorized였고 그 경로는 사용하지 않았다.
+
+| 검수 증거 | SHA-256 |
+| --- | --- |
+| 공지 목록 | `d53fb92171a9b7bd9c2569e9c79ff8ccff2ad79d217c3b4799228f31a6a377a5` |
+| 12월 2일 변경 PDF | `c8ed8e5737dc6424b2dae630ac6d596650a1204972ecdb09b3480dca5ff5ea92` |
+| 12월 4일 변경 PDF | `4d1f22e7aaa236f8062260e8d2ca180a62298403c12ea497d70b19890afa54ac` |
+| 12월 21일 예정 PDF | `9fe5f53cd1bfc67860f8b67c1b4b5397490e001f0aab7ad4bf85e391e7e8eccd` |
+
+`git diff --check origin/main..HEAD`, `python -m unittest discover -s tests -q`(5건), `git push origin HEAD:refs/heads/main`, `git ls-remote origin refs/heads/main`은 모두 종료 코드 0이었다. 원격에 `28e2be1ec6374dc246edd46f79864c2e8640783f` 반영을 재조회했다. U02 표본 선정은 [U02.md](U02.md)에 사전 기록했다.
+
+## U01 이전 실행 결과 — 2026-12-11
 
 - **기계 검증 PASS, 연구 상태 PARTIAL.** 12월 9일 SPY 공식 XLSX 505행에서 USD 현금과 Hologic 인수에 따른 조건부 가치권 2행을 근거와 함께 제외했다. 나머지 503개 증권은 공개 구성표와 양방향으로 일치했고 SEC CIK도 503개 모두 구성표와 일치했다. 증권 중복과 미매핑은 0건이다. 공유 CIK 3개에 각각 클래스 2개를 유지해 총 500개 발행사를 확인했다. 자체 검수다.
 - 구성표는 12월 7일자 Wikipedia 리비전 1390039731이다. 스냅샷 기준일 12월 9일은 SPY와 구성표 전수 일치에 근거해 선택했다. 원천 제공자 응답에서 확인한 SPY 파일의 내부 기준일은 12월 9일이며, 응답의 Last-Modified는 12월 10일 17:53:18 UTC였다. SEC JSON의 Last-Modified는 12월 8일 22:22:11 UTC였다. S&P 공식 페이지는 HTTP 200이었으나 공식 전체 구성표와 12월 10일 종가 기준 변경 여부는 확인하지 못했다. [구성표 리비전](https://en.wikipedia.org/w/index.php?title=List_of_S%26P_500_companies&oldid=1390039731) · [SPY XLSX](https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx) · [SEC 매핑](https://www.sec.gov/files/company_tickers_exchange.json) · [S&P 공식 페이지](https://www.spglobal.com/spdji/en/indices/equity/sp-500/) · [Hologic 인수 완료 8-K](https://www.sec.gov/Archives/edgar/data/859737/000119312526144632/d135035d8k.htm)
