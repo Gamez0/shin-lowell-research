@@ -8,6 +8,8 @@
 
 `PYTHONPATH=data/u02/followup/packages bash scripts/run_u06.sh`는 두 번 모두 역사적 데이터 게이트 exit 2를 반환했다. 34개 합성 테스트는 exit 0이었다. 원천 리비전·해시·명령·실패 경로는 [U06 검수](U06.md)에 있다. 다음 실행은 ELV·CTXS·DRE의 2022년 거래 가능 시점과 정산부터 대조하고 파일럿 9개 분기의 공식 구성 증거, 영구 증권 ID, 상폐 정산일, PIT 및 대조 총수익률 입력을 검증한다. U05 고정 설정·원본·결과는 보존했다.
 
+최초 U06 증거 커밋 `d8483500d1bc2ce5248f8996c3e8e68946e119a7`은 공개 main push, 원격 고정 fetch 및 문서 SHA-256 일치를 확인했다. Notion 상세 연구와 상위 센터의 PARTIAL·5/7 및 재개 내용도 재조회했다. 후속 원문 대조에서 CTXS의 2022-09-30 개장 전 정지와 USD 104.00 현금 대가, DRE의 2022-10-03 0.475 PLD 교환을 확인했다. ELV 누락 종가, 대가 가용 시점, 단주 정산은 열린 상태다.
+
 ## U01 최종 검수 — 2026-12-11
 
 **PASS**. 기준은 2026-12-09 미국장 종가로 고정했다. 공식 S&P DJI 공지 목록에서 12월 7~9일 효력의 S&P 500 교체를 확인하지 않았다. 직전 교체는 12월 2일 SN 편입·AES 제외와 12월 4일 RKT 편입·TECH 제외였고 두 건 모두 기존 스냅샷과 일치했다. 12월 21일 개장 전 예정인 LNG·ROIV 편입과 ARE·MOS 제외는 아래 출처로 추적한다. 기존 스냅샷에는 ARE·MOS가 남아 있으며 LNG·ROIV는 없다. [S&P 500 공식 페이지](https://www.spglobal.com/spdji/en/indices/equity/sp-500/) · [12월 2일 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261123-1485689/1485689_aes54val6hzo.pdf) · [12월 4일 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261201-1485892/1485892_tech5.pdf) · [12월 21일 예정 변경](https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261204-1485929/1485929_shuffle546-december2026.pdf)

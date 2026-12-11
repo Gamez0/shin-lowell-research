@@ -113,6 +113,49 @@ def applications(work):
                           verified_total_terminal_return="", reason="bankruptcy_equity_recoveries_and_otc_chain_unverified",
                           price_revision=REVISION, price_sha256=digest(source / "dolt-session-closes.csv"),
                           filing_sha256=cases[6]["refs"][0]["sha256"]))
+    missing_close_path = source / "dolt-missing-close-cases.csv"
+    missing_close_refs = {"sha256": digest(missing_close_path), "revision": REVISION}
+    affected = latest_prices(missing_close_path)
+    with missing_close_path.open(newline="") as handle:
+        close_keys = {(r["date"], r["act_symbol"]) for r in csv.DictReader(handle)}
+    if any((day, ticker) in close_keys for day, ticker in (
+        ("2022-06-30", "ELV"), ("2022-07-01", "ELV"),
+        ("2022-09-30", "CTXS"), ("2022-10-03", "DRE"),
+    )):
+        raise ValueError("Unexpected change to the fixed historical close observations")
+    cases.extend([{
+        "ticker": "ELV", "event": "anthem_name_and_symbol_change", "status": "new_symbol_price_gap",
+        "last_observed_ANTM_before_gap": {"date": affected["ANTM"]["date"], "close": affected["ANTM"]["close"]},
+        "refs": [corroborate(source / "ELV-0001193125-22-183957.html", ["Elevance Health", "ELV NYSE"]),
+                 missing_close_refs],
+    }, {
+        "ticker": "CTXS", "event": "cash_merger_and_preopen_halt", "effective_date": "2022-09-30",
+        "status": "last_exchange_trade_verified_settlement_unverified",
+        "index_removal_date": "2022-10-03", "consideration_usd": "104.00",
+        "last_trade": affected["CTXS"]["date"], "last_close": affected["CTXS"]["close"],
+        "refs": [corroborate(source / "CTXS-0001193125-22-256805.html",
+                             ["September 30, 2022", "$104.00 in cash", "halted prior to the opening of trading"]),
+                 missing_close_refs],
+    }, {
+        "ticker": "DRE", "event": "stock_for_stock_merger", "effective_date": "2022-10-03",
+        "status": "share_exchange_terms_verified_settlement_unverified",
+        "exchange_ratio": "0.475 PLD per DRE", "last_trade": affected["DRE"]["date"],
+        "last_close": affected["DRE"]["close"],
+        "refs": [corroborate(source / "DRE-0001104659-22-105242.html",
+                             ["October 3, 2022", "0.475", "Prologis Common Stock"]), missing_close_refs],
+    }])
+    terminals.extend([dict(
+        ticker="CTXS", last_trade=affected["CTXS"]["date"], last_close=affected["CTXS"]["close"],
+        effective_date="2022-09-30", cash_consideration_usd="104.00", cash_available_on="",
+        nominal_cash_vs_last_close=str(nominal_cash_return(affected["CTXS"]["close"], "104.00")),
+        verified_total_terminal_return="", reason="paying_agent_or_account_availability_unverified",
+        price_revision=REVISION, price_sha256=missing_close_refs["sha256"], filing_sha256=cases[-2]["refs"][0]["sha256"],
+    ), dict(
+        ticker="DRE", last_trade=affected["DRE"]["date"], last_close=affected["DRE"]["close"],
+        effective_date="2022-10-03", cash_consideration_usd="", cash_available_on="", nominal_cash_vs_last_close="",
+        verified_total_terminal_return="", reason="delivery_of_successor_shares_and_fractional_cash_unverified",
+        price_revision=REVISION, price_sha256=missing_close_refs["sha256"], filing_sha256=cases[-1]["refs"][0]["sha256"],
+    )])
     write_csv(work / "terminal_returns.csv", terminals)
     write_json(work / "corporate_actions.json", cases)
 
@@ -139,7 +182,7 @@ def main():
     work = parser.parse_args().work
     applications(work)
     fund_checks(work)
-    print("Verified event cases, recorded three blocked terminal returns, and checked historical ETF reports")
+    print("Verified event cases, recorded five blocked terminal returns, and checked historical ETF reports")
 
 
 if __name__ == "__main__":
