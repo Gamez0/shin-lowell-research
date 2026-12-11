@@ -146,6 +146,12 @@ def price_coverage(root, sample, cutoff):
         "at_least_756_sessions": sum(row["sessions"] >= 756 for row in result.values()),
         "at_least_1250_sessions": sum(row["sessions"] >= 1250 for row in result.values()),
     }
+    return counts, result
+
+
+def action_coverage(root, manifest, symbols, cutoff):
+    receipts = json.loads(manifest.read_text())
+    counts = {}
     for name in ("split", "dividend"):
         receipt = receipts.get(name, {})
         if receipt.get("status") != "ok":
@@ -154,8 +160,17 @@ def price_coverage(root, sample, cutoff):
         body = (root / receipt["file"]).read_bytes()
         if hashlib.sha256(body).hexdigest() != receipt["sha256"]:
             raise ValueError(f"Corporate action receipt hash mismatch: {name}")
-        counts[name + "_rows"] = len(json.loads(body)["rows"])
-    return counts, result
+        rows = json.loads(body)["rows"]
+        seen = set()
+        for row in rows:
+            key = (row["act_symbol"], date.fromisoformat(row["ex_date"]))
+            fields = ("to_factor", "for_factor") if name == "split" else ("amount",)
+            if (key[0] not in symbols or key[1] > cutoff or key in seen
+                    or not all(Decimal(row[field]) > 0 for field in fields)):
+                raise ValueError(f"Invalid {name} row: {key}")
+            seen.add(key)
+        counts[name + "_rows"] = len(rows)
+    return counts
 
 
 def main():
@@ -163,6 +178,7 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("data/u02"))
     parser.add_argument("--as-of", type=date.fromisoformat, required=True)
     parser.add_argument("--prices", type=Path)
+    parser.add_argument("--actions", type=Path, help="Optional separate corporate action manifest")
     args = parser.parse_args()
     root = args.data
     sample = json.loads((root / "sample.json").read_text())
@@ -194,6 +210,11 @@ def main():
     prices = {}
     if args.prices:
         summary["price_input_counts"], prices = price_coverage(args.prices, sample, args.as_of)
+    action_manifest = args.actions or (args.prices / "manifest.json" if args.prices else None)
+    if action_manifest:
+        summary["action_input_counts"] = action_coverage(
+            action_manifest.parent, action_manifest, {row["ticker"] for row in sample}, args.as_of
+        )
     (root / "coverage.json").write_text(
         json.dumps(dict(summary, issuers=issuers, prices=prices), indent=2) + "\n"
     )

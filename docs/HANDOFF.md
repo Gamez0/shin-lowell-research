@@ -15,7 +15,7 @@
 
 [Wikimedia 이용약관](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) · [SPY XLSX 내 고지](https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx) · [SEC 접근 정책](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) · [S&P 이용약관](https://www.spglobal.com/en/terms-of-use)
 
-기존 파일을 다시 수집하거나 구성표를 재생성하지 않았다. 로컬 검수에서 원본 HTML·XLSX·SEC JSON, 정규화 입력, YAML, 출력 CSV의 SHA-256을 기존 manifest와 대조했고, SPY 제외 2행의 식별자와 워크시트 행 위치를 대조했다. CIK 발행사 키, 거래소·티커 증권 키, 클래스, 매핑 상태와 기준일은 기존 계약을 유지했다. 최초 실행 manifest는 당시 판단을 보존한다. 최종 PASS는 이 검수 기록에 따른다.
+기존 파일을 다시 수집하거나 구성표를 재생성하지 않았다. 로컬 검수에서 원본 HTML·XLSX·SEC JSON, 정규화 입력, YAML, 출력 CSV의 SHA-256을 기존 manifest와 대조했고, SPY 제외 2행의 식별자와 워크시트 행 위치를 대조했다. CIK 발행사 키, 거래소·티커 증권 키, 클래스, 매핑 상태와 기준일은 기존 계약을 유지했다. 스냅샷 식별은 CSV 내용 해시를 사용한다. 기준일과 실행 시각은 manifest, 원천 링크와 회수 기준일은 이 문서에 있다. SPY 매칭 503행의 표시 통화는 모두 USD였다. 이 값은 스냅샷 속성이며 기존 CSV에는 별도 필드가 없다. 거래소·티커 키는 이 스냅샷의 증권 식별자이며 티커 변경 이후까지 이어지는 영구 식별자는 아니다. 최초 실행 manifest는 당시 판단을 보존한다. 최종 PASS는 이 검수 기록과 로컬 `data/u01/review/final-attestation.json`에 따른다.
 
 공식 조회는 S&P 지수 페이지의 News & Research 공개 목록에서 `curl -fLsSG https://www.spglobal.com/spdji/en/util/redesign/index-specialization-ri-solr-json.dot --data-urlencode indexFamily=equity--us-equity--us-market-cap --data 'date=all&contentType=indexannouncements&pageNumber=1'`로 실행했다(HTTP 200). 개별 PDF 3건은 `curl -LsS` HTTP 200, `pdftotext -layout`로 내용을 검수했다. 별도 위젯은 HTTP 200 응답 본문에서 Unauthorized였고 그 경로는 사용하지 않았다.
 
@@ -27,6 +27,35 @@
 | 12월 21일 예정 PDF | `9fe5f53cd1bfc67860f8b67c1b4b5397490e001f0aab7ad4bf85e391e7e8eccd` |
 
 `git diff --check origin/main..HEAD`, `python -m unittest discover -s tests -q`(5건), `git push origin HEAD:refs/heads/main`, `git ls-remote origin refs/heads/main`은 모두 종료 코드 0이었다. 원격에 `28e2be1ec6374dc246edd46f79864c2e8640783f` 반영을 재조회했다. U02 표본 선정은 [U02.md](U02.md)에 사전 기록했다.
+
+## U02 파일럿 — 2026-12-11
+
+**PARTIAL.** U01 PASS 원격 재조회 이후 30곳을 선정하고 실제 공시를 수집했다. 섹터별 2곳 × 11개와 특수 유형 8곳, 고유 CIK 30개다. SEC submissions 30/30, companyfacts 30/30 모두 HTTP 200이었다. 각 응답의 CIK와 SHA-256을 재검증했다. DoltHub 고정 리비전에서 기준일 종가 30/30, 분할 5행, 배당 500행을 확인했다. 날짜·심볼·OHLCV 및 기업행위 입력은 유효했고 연속 가격 조회는 실패해 U02를 PARTIAL로 유지한다. 표본별 태그와 accession, 지표별 가용성 및 산출 전제는 [U02.md](U02.md)와 로컬 `data/u02/coverage.json`에 있다. SEC 파일, 시세, 응답 원문은 로컬 `data/u02/`에 있다.
+
+| 실행 및 검수 | 결과 |
+| --- | --- |
+| `SEC_USER_AGENT`를 설정하고 U02 수집 스크립트 실행 | 실제 60건 HTTP 200 및 exit 0. 당시 수집기를 기준으로 정리한 `python scripts/collect_u02_sec.py`로 캐시 영수증 재확인 exit 0 |
+| `python scripts/check_u02_coverage.py --as-of 2026-12-09` | exit 0. 회계연도 입력별 확보율 산출 |
+| `python -m unittest discover -s tests -v` | 합성 테스트 9건, exit 0 |
+| `python -m py_compile scripts/*u02*.py`, `git diff --check` | exit 0 |
+| Notion 연구 센터 하위 실행 기록 작성 후 페이지 fetch | 본문과 U01 PASS/U02 PARTIAL 상태 재조회 완료 |
+
+가격 수집은 `python scripts/collect_u02_prices.py --revision vu3q8i6do9e58lu552qtb8tg2gb6l28g --close-only`로 실행했다. 기간 쿼리는 HTTP 503과 curl exit 28을 반복해 첫 5개년 계획을 중단했고(종료 신호), 기준일을 정확히 지정한 쿼리로 전환해 30건을 확보했다. Dolt REST 경로의 직접 커밋 ref는 HTTP 400이었으므로 공개 브랜치 SQL에서 `AS OF '<commit>'`을 사용했다. 기업행위는 같은 SQL 기준으로 `split`·`dividend`의 `ex_date` 범위와 30개 심볼을 제한했다. `date`를 사용한 배당 탐색은 컬럼 오류였고 스키마를 조회해 수정했다. Apple과 IBM 10-K의 원문 대조는 각각 inline XBRL과 첨부 연차보고서로 확인했다.
+
+최종 집계 명령은 `python scripts/check_u02_coverage.py --as-of 2026-12-09 --prices data/u02/dolt/vu3q8i6do9e58lu552qtb8tg2gb6l28g-close --actions data/u02/prices/corporate-actions-manifest.json`이며 종료 코드 0이다. 다음 작업은 무료 시세의 날짜 범위 조회를 월별 등 작은 범위로 나눠 연속 거래일을 검증하고 심볼 변경·상장폐지·조정 방식을 대조하는 것이다. SEC 분기 흐름과 누적 공시를 기간과 공시 시점에 맞춰 연결한 뒤 TTM 및 시세 결합 지표를 확인한다.
+
+| U02 로컬 증거 | SHA-256 |
+| --- | --- |
+| sample.json | `bd37e1c7a027296a41ce37d4bff4e10cf2498c8627465d72e9e998a0aa53cdac` |
+| sec-manifest.json | `280c73a396e351ba1ab64fb0d575a394684421a69af5aeacca5c6262f861a477` |
+| prices/public-query-evidence.json | `1deee32f8c70d815ad2470eb36f3928bf1afa13cb77e28b82d325e3060392de4` |
+| Dolt 고정 커밋 라이선스 응답 | `298c1c3b5a0cbea109aabed63e32a0bbcb277c66be0e8c5105e717cf0b80b8d6` |
+| Dolt 기준일 시세 manifest | `d7bb2cb9b84940d82683b01c02a35cf9d1dcca877eca0c76165fddc09404b6ce` |
+| Dolt 기업행위 manifest | `a31ea2fed2e931015cf49e937c0fe6833d0b08d1fd3c163bc25740eff80463ae` |
+| SEC·시세 통합 coverage.json | `284fc5db24de22880b45cf8e97221db3e11f17c8a448b9eb20826294cc6fa623` |
+
+U02 수집 코드 커밋 `f0492de0db8f0cab8e3180185f5b490a99b2d128`의 공개 main 푸시와 `git ls-remote origin refs/heads/main` 결과를 확인했다. 첫 원격 재조회 중 HTTP 503이 1회 있었고 재조회는 성공했다. 현재 작업의 자체 검수 결과이며 별도 독립 재실행은 수행하지 않았다.
+
 
 ## U01 이전 실행 결과 — 2026-12-11
 
@@ -51,7 +80,7 @@ python scripts/validate_universe.py --index data/u01/prepared-2026-12-09/index.c
 python -m unittest discover -s tests -v
 ```
 
-다음 작업은 12월 10일 종가 이후 기준일이 명시된 SPY 원본 확보와 S&P 변경 공지 또는 공식 전체 구성표 확인이다. 구성 변경이 있으면 효력일을 기록하고 스냅샷과 CIK 대조를 새 실행 디렉터리에서 반복한다. 그 결과를 확인한 뒤 U01 연구 상태 갱신과 U02의 30개 표본 선정을 진행한다. GitHub 원격 main은 읽기 확인했으며 이번 변경은 로컬 커밋에 있다.
+당시 다음 작업은 12월 10일 종가 이후 기준일이 명시된 SPY 원본 확보와 S&P 변경 공지 또는 공식 전체 구성표 확인이다. 구성 변경이 있으면 효력일을 기록하고 스냅샷과 CIK 대조를 새 실행 디렉터리에서 반복한다. 그 결과를 확인한 뒤 U01 연구 상태 갱신과 U02의 30개 표본 선정을 진행한다. GitHub 원격 main은 읽기 확인했으며 이번 변경은 로컬 커밋에 있다.
 
 ## 첫 작업 — 저장소 안전 확인
 
@@ -99,4 +128,4 @@ python -m shin_lowell backtest --config config/screening.v0.1.yaml
 
 ## 검수 및 재개
 
-각 작업 종료 시 산출물 경로, 커밋 SHA, 원천 기준일, 실행 명령과 exit code, 테스트 수, 결과 건수, 오류 및 미완료 다음 작업을 docs/HANDOFF.md 및 운영센터에 저장·재조회. 기록만으로 완료 금지. 실제 소스 데이터로 검증하며 독립 검증이 아니면 자체 검토로 명시. 현재 first pending = U01. 기존 운영 작업 변경 금지. 최신 공개 명세와 U01 체크포인트를 읽고 착수. 내부 운영 기록은 권한 있는 사용자가 별도 조회한다.
+각 작업 종료 시 산출물 경로, 커밋 SHA, 원천 기준일, 실행 명령과 exit code, 테스트 수, 결과 건수, 오류 및 미완료 다음 작업을 docs/HANDOFF.md 및 운영센터에 저장·재조회. 기록만으로 완료 금지. 실제 소스 데이터로 검증하며 독립 검증이 아니면 자체 검토로 명시. 현재 다음 작업 = U02. 기존 운영 작업 변경 금지. 최신 공개 명세와 U01 체크포인트를 읽고 착수. 내부 운영 기록은 권한 있는 사용자가 별도 조회한다.
