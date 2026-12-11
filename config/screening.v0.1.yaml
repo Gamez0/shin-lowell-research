@@ -1,0 +1,48 @@
+version: "0.1"
+experimental: true
+score_anchors: [50, 75, 100]
+below_interest_score: 0
+minimum_weight_coverage: 0.8
+teams:
+  pioneer:
+    # percentage metrics use percentage points, not fractions
+    revenue_cagr_3y: {weight: 25, direction: higher, anchors: [10, 15, 25]}
+    operating_income_cagr_3y: {weight: 30, direction: higher, anchors: [10, 20, 30]}
+    revenue_acceleration_pp: {weight: 15, direction: higher, anchors: [2, 5, 10]}
+    gross_margin_change_pp: {weight: 10, direction: higher, anchors: [0, 3, 5]}
+    roic_pct: {weight: 10, direction: higher, anchors: [10, 15, 25]}
+    peg: {weight: 10, direction: lower, anchors: [2, 1.5, 1]}
+  opportunity:
+    pe_historical_discount_pct: {weight: 25, direction: higher, anchors: [15, 25, 40]}
+    fcf_yield_pct: {weight: 25, direction: higher, anchors: [5, 8, 12]}
+    normalized_pe: {weight: 20, direction: lower, anchors: [15, 12, 8]}
+    drawdown_52w_pct: {weight: 10, direction: higher, anchors: [15, 25, 40]}
+    net_debt_ebitda: {weight: 10, direction: lower, anchors: [4, 2.5, 1]}
+    interest_coverage: {weight: 10, direction: higher, anchors: [2, 4, 8]}
+  compound:
+    roic_avg_5y_pct: {weight: 15, direction: higher, anchors: [10, 15, 20]}
+    roic_wacc_spread_pp: {weight: 10, direction: higher, anchors: [3, 7, 12]}
+    incremental_roic_5y_pct: {weight: 25, direction: higher, anchors: [10, 15, 25]}
+    fcf_per_share_cagr_5y: {weight: 20, direction: higher, anchors: [5, 10, 15]}
+    fcf_positive_years_10y: {weight: 10, direction: higher, anchors: [7, 9, 10]}
+    shares_cagr_pct: {weight: 10, direction: lower, anchors: [0, -1, -3]}
+    net_debt_ebitda: {weight: 10, direction: lower, anchors: [3, 2, 1]}
+  shield:
+    status: group_mapping_pending
+    group_weights: {stress_protection: 35, diversification: 20, hedge_cost: 20, opportunity_cost: 15, liquidity: 10}
+    anchors:
+      correlation_3y: {direction: lower, values: [0.5, 0.2, 0]}
+      downside_correlation: {direction: lower, values: [0.3, 0, -0.3]}
+      downside_beta: {direction: lower, values: [0.8, 0.5, 0]}
+      downside_capture_pct: {direction: lower, values: [80, 50, 0]}
+      stress_loss_reduction_pct: {direction: higher, values: [5, 10, 20]}
+  liquidity:
+    status: group_mapping_pending
+    group_weights: {net_yield: 25, stability: 25, purchase_readiness: 30, costs: 10, credit: 10}
+    anchors:
+      net_yield_gap_pp: {direction: higher, values: [-0.5, -0.2, 0]}
+      volatility_pct: {direction: lower, values: [2, 1, 0.5]}
+      duration_years: {direction: lower, values: [1, 0.5, 0.25]}
+      available_business_days: {direction: lower, values: [3, 2, 1]}
+      roundtrip_cost_pct: {direction: lower, values: [0.3, 0.15, 0.05]}
+      max_drawdown_pct: {direction: lower, values: [2, 1, 0.5]}
