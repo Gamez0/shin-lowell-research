@@ -1,6 +1,31 @@
 # Codex handoff — public-safe edition
 
-대상 공개 저장소 Gamez0/shin-lowell-research. 무료 데이터, S&P 500 전체, v0.1 실험. 문서 초기화 단계; 실제 수집/테스트 미완료. 공개 가능한 연구 코드와 일반화한 명세만 저장한다.
+대상 공개 저장소 Gamez0/shin-lowell-research. 무료 데이터, S&P 500 전체, v0.1 실험. U01의 2026-12-09 전체 스냅샷 수집 및 기계 검증 완료. 최신성 확인은 진행 중. 공개 가능한 연구 코드와 일반화한 명세만 저장한다.
+
+## U01 실행 결과 — 2026-12-11
+
+- **기계 검증 PASS, 연구 상태 PARTIAL.** 12월 9일 SPY 공식 XLSX 505행에서 USD 현금과 Hologic 인수에 따른 조건부 가치권 2행을 근거와 함께 제외했다. 나머지 503개 증권은 공개 구성표와 양방향으로 일치했고 SEC CIK도 503개 모두 구성표와 일치했다. 증권 중복과 미매핑은 0건이다. 공유 CIK 3개에 각각 클래스 2개를 유지해 총 500개 발행사를 확인했다. 자체 검수다.
+- 구성표는 12월 7일자 Wikipedia 리비전 1390039731이다. 스냅샷 기준일 12월 9일은 SPY와 구성표 전수 일치에 근거해 선택했다. 원천 제공자 응답에서 확인한 SPY 파일의 내부 기준일은 12월 9일이며, 응답의 Last-Modified는 12월 10일 17:53:18 UTC였다. SEC JSON의 Last-Modified는 12월 8일 22:22:11 UTC였다. S&P 공식 페이지는 HTTP 200이었으나 공식 전체 구성표와 12월 10일 종가 기준 변경 여부는 확인하지 못했다. [구성표 리비전](https://en.wikipedia.org/w/index.php?title=List_of_S%26P_500_companies&oldid=1390039731) · [SPY XLSX](https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx) · [SEC 매핑](https://www.sec.gov/files/company_tickers_exchange.json) · [S&P 공식 페이지](https://www.spglobal.com/spdji/en/indices/equity/sp-500/) · [Hologic 인수 완료 8-K](https://www.sec.gov/Archives/edgar/data/859737/000119312526144632/d135035d8k.htm)
+- 실행 코드 커밋은 `5ed8c7e335c4f583de1e29d08e76adcabbda6dc8`이다. 기존 도구(`395955a`)와 개선 도구 모두 실제 입력에서 exit 0을 반환했다. Python 3.12.14, lxml 6.1.1, openpyxl 3.1.5를 사용했다. `python -m pytest -q`는 pytest 미설치로 exit 1이었으며, `python -m unittest discover -s tests -v`는 합성 테스트 5건으로 exit 0이었다. 산출물 재조회에서 고유 증권·발행사 수, CIK 일치, 다중 클래스와 CSV SHA-256 일치를 확인했다(exit 0).
+- 원본과 검증 산출물은 Git에서 제외되는 `data/u01/`에만 저장했다. 최종 경로는 `data/u01/2026-12-09/universe.csv`와 `data/u01/2026-12-09/manifest.json`이다. State Street 원본의 재배포 제한을 확인했다. SEC 요청은 운영자 식별 헤더를 사용했으며 그 값은 작업 파일에 저장하지 않았다.
+
+| 검증 항목 | SHA-256 |
+| --- | --- |
+| Wikipedia HTML | `c9468cd8d17c1eb19165f1d48dd6de37dc2983ae12faddcea2497e9a50f6159c` |
+| SPY XLSX | `c0777168b72c3803dafd0faf8c291e616363c720758426b58a040c724e3ebed9` |
+| SEC JSON | `d32a0bdcf3627b78ad54445932ff5a2c8b680877a2414e3cf34dae57a2f357f1` |
+| Universe CSV | `e5b6b4564c2c33d7d5127de11a5c901f8f44d9f2375e4f47a1ca18ed40d947e5` |
+| Manifest JSON | `42423b26a809c30ef34c28276d558a878203fdfba1f97e9aace8e4349ef489f0` |
+
+실행 명령은 아래와 같다. 각 수집 HTTP GET은 200, 추출과 검증은 각각 exit 0이었다. Hologic 발행사 사이트의 첫 보도자료 URL은 HTTP 404였고 SEC 인수 완료 8-K로 대체 확인했다.
+
+```sh
+python -m scripts.prepare_universe --index data/u01/raw/index.html --spy data/u01/raw/spy.xlsx --exclusions data/u01/raw/spy-exclusions.json --out data/u01/prepared-2026-12-09
+python scripts/validate_universe.py --index data/u01/prepared-2026-12-09/index.csv --spy data/u01/prepared-2026-12-09/spy.csv --sec data/u01/raw/sec.json --sources data/u01/prepared-2026-12-09/sources.json --as-of 2026-12-09 --spy-as-of 2026-12-09 --expected-securities 503 --expected-issuers 500 --git-commit 5ed8c7e335c4f583de1e29d08e76adcabbda6dc8 --config config/screening.v0.1.yaml --out data/u01/2026-12-09
+python -m unittest discover -s tests -v
+```
+
+다음 작업은 12월 10일 종가 이후 기준일이 명시된 SPY 원본 확보와 S&P 변경 공지 또는 공식 전체 구성표 확인이다. 구성 변경이 있으면 효력일을 기록하고 스냅샷과 CIK 대조를 새 실행 디렉터리에서 반복한다. 그 결과를 확인한 뒤 U01 연구 상태 갱신과 U02의 30개 표본 선정을 진행한다. GitHub 원격 main은 읽기 확인했으며 이번 변경은 로컬 커밋에 있다.
 
 ## 첫 작업 — 저장소 안전 확인
 
