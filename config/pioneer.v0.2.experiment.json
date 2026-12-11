@@ -1,0 +1,16 @@
+{
+  "experiment": "pioneer.v0.2.2023-12-29",
+  "valuation_cutoff": "2023-12-29T21:00:00+00:00",
+  "baseline_selection_sha256": "0cc7700be047567b40cfa725e060f82c9003e87b7fb1f17fc1c399af67c4e508",
+  "baseline_returns_sha256": "f30906fd35488668bec2faa563d4f82f45559bc259236f3e99390174af1a8131",
+  "close_sha256": "b5b888a7acadaf4802b05e4518411dca42f9b634ed8f3e9714af89a9f0fec2a7",
+  "dolt_revision": "vu3q8i6do9e58lu552qtb8tg2gb6l28g",
+  "min_price_eligible": 80,
+  "portfolio_size": 10,
+  "weights": {"growth_percentile": "0.5", "earnings_yield_percentile": "0.5"},
+  "percentiles": "Average zero-based rank of tied values in the joint valid sample, divided by N-1 and multiplied by 100; larger values score higher",
+  "tie_break": "Score descending, then original v0.1 growth score descending, then historical ticker ascending",
+  "eps": "Latest annual consolidated US GAAP diluted EPS in USD/share. Require a contemporaneously accepted annual form or amendment for that fiscal year and exact accession and full duration. Duration 330-400 inclusive days; period end no more than 400 days before cutoff. Exclude missing, ambiguous, zero or negative EPS. Never fall back to an older annual period when latest fails.",
+  "split_basis": "Use unadjusted close of the frozen historical security. Require the same class and no unverified split between the fiscal year end and cutoff. Quarantine any split effective between year end and filing acceptance unless the filing basis is independently established. For post-filing splits, require official terms or exact Dolt split date and observed raw close continuity within 0.78-1.22 after applying the split factor; divide EPS by that factor once. Dates after cutoff have no effect.",
+  "performance": "Freeze selection before reading individual realized returns; inherit exact v0.1 realized net total return series, SPY and cost conventions. An unresolved constituent makes its portfolio return and excess return NA. Keep denominator fixed and report known winners and unresolved count."
+}
