@@ -7,19 +7,22 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import time
 
 
-def collect(root, name, query):
+def collect(root, name, query, timeout=45):
     url = f"https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master"
     path = root / (name + ".json")
     pending = path.with_suffix(".tmp")
     receipt = {"query": query, "url": url, "file": path.name,
                "retrieved_at": datetime.now(timezone.utc).isoformat()}
-    for _ in range(2):
+    receipt["attempts"] = []
+    for attempt in range(2):
         response = subprocess.run(
-            ["curl", "-fsSLG", "--max-time", "45", "--data-urlencode", f"q={query}",
+            ["curl", "-fsSLG", "--max-time", str(timeout), "--data-urlencode", f"q={query}",
              "-o", str(pending), "-w", "%{http_code}", url], capture_output=True, text=True)
         receipt.update(http=response.stdout, exit=response.returncode)
+        receipt["attempts"].append({"http": response.stdout, "exit": response.returncode})
         if response.returncode == 0:
             try:
                 data = json.loads(pending.read_bytes())
@@ -33,6 +36,8 @@ def collect(root, name, query):
             return receipt
         if response.stdout in {"403", "429"}:
             break
+        if attempt == 0:
+            time.sleep(1)
     receipt["status"] = "download_error"
     return receipt
 
