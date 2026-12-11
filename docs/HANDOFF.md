@@ -42,6 +42,8 @@
 
 가격 수집은 `python scripts/collect_u02_prices.py --revision vu3q8i6do9e58lu552qtb8tg2gb6l28g --close-only`로 실행했다. 기간 쿼리는 HTTP 503과 curl exit 28을 반복해 첫 5개년 계획을 중단했고(종료 신호), 기준일을 정확히 지정한 쿼리로 전환해 30건을 확보했다. Dolt REST 경로의 직접 커밋 ref는 HTTP 400이었으므로 공개 브랜치 SQL에서 `AS OF '<commit>'`을 사용했다. 기업행위는 같은 SQL 기준으로 `split`·`dividend`의 `ex_date` 범위와 30개 심볼을 제한했다. `date`를 사용한 배당 탐색은 컬럼 오류였고 스키마를 조회해 수정했다. Apple과 IBM 10-K의 원문 대조는 각각 inline XBRL과 첨부 연차보고서로 확인했다.
 
+보충 검수에서 고정 리비전 배당 쿼리의 `COUNT(*)`는 500으로 수신 행 수와 일치했다(HTTP 200, exit 0, 응답 SHA-256 `7942728f8c9511be558810a8a81dcb45fb7672a71937010babd66f6633b015df`). IBM 252거래일 단일 발행사 조회도 두 번 타임아웃으로 종료했다(curl exit 28, 수집 래퍼 exit 2). 기준일 종가의 `--resume` 재조회는 30개 원본 해시를 보존했다.
+
 최종 집계 명령은 `python scripts/check_u02_coverage.py --as-of 2026-12-09 --prices data/u02/dolt/vu3q8i6do9e58lu552qtb8tg2gb6l28g-close --actions data/u02/prices/corporate-actions-manifest.json`이며 종료 코드 0이다. 다음 작업은 무료 시세의 날짜 범위 조회를 월별 등 작은 범위로 나눠 연속 거래일을 검증하고 심볼 변경·상장폐지·조정 방식을 대조하는 것이다. SEC 분기 흐름과 누적 공시를 기간과 공시 시점에 맞춰 연결한 뒤 TTM 및 시세 결합 지표를 확인한다.
 
 | U02 로컬 증거 | SHA-256 |
