@@ -1,0 +1,9 @@
+data/
+results/
+.env
+.env.*
+*.duckdb
+*.parquet
+__pycache__/
+.pytest_cache/
+.venv/
