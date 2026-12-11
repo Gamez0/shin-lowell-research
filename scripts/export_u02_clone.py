@@ -30,6 +30,7 @@ def main():
     prices = f"SELECT {columns} FROM ohlcv {pinned}"
     windows = ("((date BETWEEN '2022-10-20' AND '2022-11-04' AND act_symbol='TWTR') "
                "OR (date BETWEEN '2023-10-06' AND '2023-10-20' AND act_symbol='ATVI'))")
+    delist_scope = windows if a.events_only else "act_symbol IN ('TWTR','ATVI')"
     queries = {
         "revision.csv": "SELECT HASHOF('master') AS clone_head",
         "history.csv": f"{prices} WHERE date BETWEEN '2021-12-09' AND '2026-12-09' "
@@ -38,7 +39,7 @@ def main():
                           "AND act_symbol IN ('META','FB') ORDER BY date,act_symbol",
         "delist-window.csv": f"{prices} WHERE {windows} ORDER BY date,act_symbol",
         "delist-last.csv": f"SELECT act_symbol, MAX(date) AS last_date, COUNT(*) AS observations "
-                          f"FROM ohlcv {pinned} WHERE {windows} GROUP BY act_symbol",
+                          f"FROM ohlcv {pinned} WHERE {delist_scope} GROUP BY act_symbol",
         "symbols.csv": f"SELECT * FROM symbol {pinned} WHERE act_symbol IN ('TWTR','ATVI','FB','META')",
     }
     if a.events_only:
